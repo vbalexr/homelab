@@ -46,6 +46,7 @@ spec:
               CREATE SCHEMA IF NOT EXISTS market AUTHORIZATION mrakaki;
               CREATE SCHEMA IF NOT EXISTS universe AUTHORIZATION mrakaki;
               CREATE SCHEMA IF NOT EXISTS appraisal AUTHORIZATION mrakaki;
+              CREATE SCHEMA IF NOT EXISTS market_compare AUTHORIZATION mrakaki;
               CREATE SCHEMA IF NOT EXISTS dscan AUTHORIZATION mrakaki;
               CREATE SCHEMA IF NOT EXISTS buyback AUTHORIZATION mrakaki;
               CREATE SCHEMA IF NOT EXISTS safetravel AUTHORIZATION mrakaki;

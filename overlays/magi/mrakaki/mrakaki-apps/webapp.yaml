@@ -34,6 +34,8 @@ spec:
               value: "http://esi-wrapper:8082"
             - name: APPRAISAL_URL
               value: "http://appraisal:8085"
+            - name: MARKET_COMPARE_URL
+              value: "http://market-compare:8091"
             - name: DSCAN_URL
               value: "http://dscan:8087"
             - name: BUYBACK_URL

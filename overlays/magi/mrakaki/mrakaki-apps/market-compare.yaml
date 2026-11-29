@@ -1,0 +1,112 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: market-compare
+  namespace: mrakaki
+  labels:
+    app: market-compare
+    app.kubernetes.io/part-of: akaki-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: market-compare
+  template:
+    metadata:
+      labels:
+        app: market-compare
+        app.kubernetes.io/part-of: akaki-apps
+    spec:
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: forgejo-pull
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: market-compare
+          image: git.vbalex.com/mrakaki/market-compare
+          env:
+            - name: MARKET_COMPARE_DB_URL
+              value: "jdbc:postgresql://postgres.database.svc.cluster.local:5432/mrakaki?currentSchema=market_compare"
+            - name: MARKET_COMPARE_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-db
+                  key: DB_USER
+            - name: MARKET_COMPARE_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-db
+                  key: DB_PASSWORD
+            - name: MARKET_URL
+              value: "http://market:8083"
+            - name: UNIVERSE_URL
+              value: "http://universe:8084"
+            - name: APPRAISAL_URL
+              value: "http://appraisal:8085"
+            - name: S2S_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-apps
+                  key: S2S_TOKEN_MARKET_COMPARE
+            - name: S2S_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-apps
+                  key: S2S_PUBLIC_KEY
+            - name: VALKEY_HOST
+              value: "valkey.database.svc.cluster.local"
+            - name: SPRING_DATA_REDIS_DATABASE
+              value: "5"
+            - name: SPRING_DATA_REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-apps
+                  key: VALKEY_PASSWORD
+          ports:
+            - name: http
+              containerPort: 8091
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: market-compare
+  namespace: mrakaki
+  labels:
+    app: market-compare
+spec:
+  selector:
+    app: market-compare
+  ports:
+    - name: http
+      port: 8091
+      targetPort: http

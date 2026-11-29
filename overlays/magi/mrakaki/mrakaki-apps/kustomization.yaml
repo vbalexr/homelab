@@ -12,6 +12,7 @@ resources:
   - market.yaml
   - universe.yaml
   - appraisal.yaml
+  - market-compare.yaml
   - buyback.yaml
   - dscan.yaml
   - safetravel.yaml
@@ -30,6 +31,8 @@ images:
     newTag: "261129-1819" # {"$imagepolicy": "flux-system:akaki-universe:tag"}
   - name: git.vbalex.com/mrakaki/appraisal
     newTag: "261129-1819" # {"$imagepolicy": "flux-system:akaki-appraisal:tag"}
+  - name: git.vbalex.com/mrakaki/market-compare
+    newTag: "261129-1819" # {"$imagepolicy": "flux-system:akaki-market-compare:tag"}
   - name: git.vbalex.com/mrakaki/buyback
     newTag: "261129-1819" # {"$imagepolicy": "flux-system:akaki-buyback:tag"}
   - name: git.vbalex.com/mrakaki/dscan
