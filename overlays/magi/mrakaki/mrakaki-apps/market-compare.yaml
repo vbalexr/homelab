@@ -44,8 +44,6 @@ spec:
               value: "http://market:8083"
             - name: UNIVERSE_URL
               value: "http://universe:8084"
-            - name: APPRAISAL_URL
-              value: "http://appraisal:8085"
             - name: S2S_TOKEN
               valueFrom:
                 secretKeyRef:

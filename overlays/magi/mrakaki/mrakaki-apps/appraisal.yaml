@@ -44,9 +44,6 @@ spec:
               value: "http://market:8083"
             - name: UNIVERSE_URL
               value: "http://universe:8084"
-            # How old the station list may get before it is rebuilt (default 1h): a player structure added meanwhile is missing from it.
-            - name: APPRAISAL_STATIONSREFRESH
-              value: "5m"
             - name: S2S_TOKEN
               valueFrom:
                 secretKeyRef:
