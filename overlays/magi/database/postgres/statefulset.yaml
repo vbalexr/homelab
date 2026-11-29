@@ -107,4 +107,4 @@ spec:
         storageClassName: longhorn-retain
         resources:
           requests:
-            storage: 50Gi
+            storage: 250Gi
