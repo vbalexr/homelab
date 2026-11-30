@@ -1,0 +1,111 @@
+name: Build CI Java Images
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "containers/ci-java/**"
+      - "!containers/ci-java/**/*.md"
+      - ".github/workflows/build-ci-java-images.yml"
+  schedule:
+    # Every Monday at 03:00 UTC, so base images and tools do not age.
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: vbalexr
+  JAVA_MAJOR: "25"
+  NODE_MAJOR: "24"
+  MAVEN_LINE: "3.9"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ci-graalvm
+            dockerfile: graalvm.dockerfile
+            # Compiles a native binary, which is what this image exists for.
+            smoke: >-
+              git --version && node --version && mvn --version &&
+              cd /tmp && printf 'void main() { IO.println("ok"); }\n' > Smoke.java &&
+              javac Smoke.java && native-image -march=compatibility -cp . Smoke smoke && ./smoke
+          - image: ci-jdk
+            dockerfile: jdk.dockerfile
+            smoke: >-
+              java -version && git --version && node --version && mvn --version &&
+              psql --version && openssl version && crane version
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Newest versions
+        id: versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          node=$(curl -fsSL https://nodejs.org/dist/index.json \
+            | jq -r --arg major "v${NODE_MAJOR}." 'map(.version | select(startswith($major))) | .[0] // empty' | sed 's/^v//')
+          maven=$(curl -fsSL https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/maven-metadata.xml \
+            | grep -oP "(?<=<version>)${MAVEN_LINE//./\\.}\.[0-9]+(?=</version>)" | sort -V | tail -1)
+          crane=$(gh api repos/google/go-containerregistry/releases/latest --jq .tag_name)
+          token=$(curl -fsSL 'https://ghcr.io/token?scope=repository:graalvm/native-image-community:pull' | jq -r .token)
+          graalvm=$(curl -fsSL -H "Authorization: Bearer $token" 'https://ghcr.io/v2/graalvm/native-image-community/tags/list?n=10000' \
+            | jq -r '.tags[]' | grep -E "^${JAVA_MAJOR}(\.[0-9]+)*-ol9$" | grep -v "^${JAVA_MAJOR}-ol9$" | sort -V | tail -1)
+          for v in "$node" "$maven" "$crane" "$graalvm"; do
+            [ -n "$v" ] || { echo "A version could not be found"; exit 1; }
+          done
+          {
+            echo "node=$node"
+            echo "maven=$maven"
+            echo "crane=$crane"
+            echo "graalvm=$graalvm"
+            echo "date_tag=$(date -u +%Y%m%d-%H%M)"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v5
+        with:
+          context: containers/ci-java
+          file: containers/ci-java/${{ matrix.dockerfile }}
+          load: true
+          pull: true
+          no-cache: true
+          tags: ${{ matrix.image }}:candidate
+          build-args: |
+            GRAALVM_TAG=${{ steps.versions.outputs.graalvm }}
+            JDK_TAG=${{ env.JAVA_MAJOR }}-jdk
+            NODE_VERSION=${{ steps.versions.outputs.node }}
+            MAVEN_VERSION=${{ steps.versions.outputs.maven }}
+            CRANE_VERSION=${{ steps.versions.outputs.crane }}
+
+      - name: Smoke test
+        env:
+          SMOKE: ${{ matrix.smoke }}
+        run: docker run --rm --entrypoint bash ${{ matrix.image }}:candidate -ec "$SMOKE"
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push
+        run: |
+          image="${REGISTRY}/${OWNER}/${{ matrix.image }}"
+          for tag in "${{ steps.versions.outputs.date_tag }}" latest; do
+            docker tag "${{ matrix.image }}:candidate" "$image:$tag"
+            docker push "$image:$tag"
+          done
