@@ -1,4 +1,4 @@
-# The webapp is the only service the browser talks to; the others stay inside the namespace.
+# The webapp is the only service the browser talks to; the others stay inside the namespace (except their health, status.yaml).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,6 +11,20 @@ spec:
   hostnames:
     - mrakaki.com
   rules:
+    # Keeps metrics and health private (Prometheus scrapes inside the cluster): the rewritten path needs a login in the webapp.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /actuator
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /blocked
+      backendRefs:
+        - name: webapp
+          port: 8080
     - backendRefs:
         - name: webapp
           port: 8080

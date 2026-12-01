@@ -1,0 +1,196 @@
+# Public health checks for Uptime Kuma: https://mrakaki.com/status/<service> answers with that service's /actuator/health.
+# Matches are Exact, so nothing else of a service is reachable from outside. A new service needs a rule here (16 per route at most).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: status
+  namespace: mrakaki
+spec:
+  parentRefs:
+    - name: mrakaki-gateway
+      sectionName: https
+  hostnames:
+    - mrakaki.com
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /status/webapp
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: webapp
+          port: 8080
+    - matches:
+        - path:
+            type: Exact
+            value: /status/auth
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: auth
+          port: 8081
+    - matches:
+        - path:
+            type: Exact
+            value: /status/esi-wrapper
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: esi-wrapper
+          port: 8082
+    - matches:
+        - path:
+            type: Exact
+            value: /status/market
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: market
+          port: 8083
+    - matches:
+        - path:
+            type: Exact
+            value: /status/universe
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: universe
+          port: 8084
+    - matches:
+        - path:
+            type: Exact
+            value: /status/appraisal
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: appraisal
+          port: 8085
+    - matches:
+        - path:
+            type: Exact
+            value: /status/buyback
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: buyback
+          port: 8086
+    - matches:
+        - path:
+            type: Exact
+            value: /status/dscan
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: dscan
+          port: 8087
+    - matches:
+        - path:
+            type: Exact
+            value: /status/safetravel
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: safetravel
+          port: 8088
+    - matches:
+        - path:
+            type: Exact
+            value: /status/scheduler
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: scheduler
+          port: 8089
+    - matches:
+        - path:
+            type: Exact
+            value: /status/zkill-wrapper
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: zkill-wrapper
+          port: 8090
+    - matches:
+        - path:
+            type: Exact
+            value: /status/market-compare
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: market-compare
+          port: 8091
+    - matches:
+        - path:
+            type: Exact
+            value: /status/notifications
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: notifications
+          port: 8092
+    - matches:
+        - path:
+            type: Exact
+            value: /status/mercenary-dens
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /actuator/health
+      backendRefs:
+        - name: mercenary-dens
+          port: 8093
