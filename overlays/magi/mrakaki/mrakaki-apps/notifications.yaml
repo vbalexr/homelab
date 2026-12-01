@@ -43,6 +43,12 @@ spec:
                 secretKeyRef:
                   name: mrakaki-db
                   key: DB_PASSWORD
+            # Every service needs one to start; notifications makes no call to another yet.
+            - name: S2S_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-notifications
+                  key: S2S_TOKEN_NOTIFICATIONS
             - name: S2S_PUBLIC_KEY
               valueFrom:
                 secretKeyRef:
