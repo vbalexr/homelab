@@ -311,6 +311,58 @@ spec:
       order: asc
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: akaki-notifications
+  namespace: flux-system
+spec:
+  image: git.vbalex.com/mrakaki/notifications
+  interval: 5m0s
+  secretRef:
+    name: forgejo-pull-mrakaki
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: akaki-notifications
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: akaki-notifications
+  # Tags are yymmdd-HHMM, so the alphabetical order is the build order.
+  filterTags:
+    pattern: '^\d{6}-\d{4}$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: akaki-mercenary-dens
+  namespace: flux-system
+spec:
+  image: git.vbalex.com/mrakaki/mercenary-dens
+  interval: 5m0s
+  secretRef:
+    name: forgejo-pull-mrakaki
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: akaki-mercenary-dens
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: akaki-mercenary-dens
+  # Tags are yymmdd-HHMM, so the alphabetical order is the build order.
+  filterTags:
+    pattern: '^\d{6}-\d{4}$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageUpdateAutomation
 metadata:
   name: akaki-apps

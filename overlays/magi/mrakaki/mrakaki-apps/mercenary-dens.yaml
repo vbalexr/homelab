@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mercenary-dens
+  namespace: mrakaki
+  labels:
+    app: mercenary-dens
+    app.kubernetes.io/part-of: akaki-apps
+spec:
+  replicas: 1
+  # Never two at once: both would send every alert.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mercenary-dens
+  template:
+    metadata:
+      labels:
+        app: mercenary-dens
+        app.kubernetes.io/part-of: akaki-apps
+    spec:
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: forgejo-pull
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mercenary-dens
+          image: git.vbalex.com/mrakaki/mercenary-dens
+          env:
+            - name: MERCENARY_DENS_DB_URL
+              value: "jdbc:postgresql://postgres.database.svc.cluster.local:5432/mrakaki?currentSchema=mercenary_dens"
+            - name: MERCENARY_DENS_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-db
+                  key: DB_USER
+            - name: MERCENARY_DENS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-db
+                  key: DB_PASSWORD
+            - name: AUTH_URL
+              value: "http://auth:8081"
+            - name: ESI_WRAPPER_URL
+              value: "http://esi-wrapper:8082"
+            - name: UNIVERSE_URL
+              value: "http://universe:8084"
+            - name: NOTIFICATIONS_URL
+              value: "http://notifications:8092"
+            - name: S2S_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-notifications
+                  key: S2S_TOKEN_MERCENARY_DENS
+            - name: S2S_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mrakaki-apps
+                  key: S2S_PUBLIC_KEY
+          ports:
+            - name: http
+              containerPort: 8093
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mercenary-dens
+  namespace: mrakaki
+  labels:
+    app: mercenary-dens
+spec:
+  selector:
+    app: mercenary-dens
+  ports:
+    - name: http
+      port: 8093
+      targetPort: http

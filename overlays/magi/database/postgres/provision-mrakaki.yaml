@@ -51,6 +51,8 @@ spec:
               CREATE SCHEMA IF NOT EXISTS buyback AUTHORIZATION mrakaki;
               CREATE SCHEMA IF NOT EXISTS safetravel AUTHORIZATION mrakaki;
               CREATE SCHEMA IF NOT EXISTS scheduler AUTHORIZATION mrakaki;
+              CREATE SCHEMA IF NOT EXISTS notifications AUTHORIZATION mrakaki;
+              CREATE SCHEMA IF NOT EXISTS mercenary_dens AUTHORIZATION mrakaki;
               SQL
           env:
             - name: PGHOST

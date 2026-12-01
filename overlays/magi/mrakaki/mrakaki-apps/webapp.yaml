@@ -48,6 +48,10 @@ spec:
               value: "http://scheduler:8089"
             - name: MARKET_URL
               value: "http://market:8083"
+            - name: NOTIFICATIONS_URL
+              value: "http://notifications:8092"
+            - name: MERCENARY_DENS_URL
+              value: "http://mercenary-dens:8093"
             - name: S2S_TOKEN
               valueFrom:
                 secretKeyRef:

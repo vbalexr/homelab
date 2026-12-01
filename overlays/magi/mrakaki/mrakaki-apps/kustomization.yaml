@@ -4,6 +4,7 @@ resources:
   - secret-pull.yaml
   - secret.yaml
   - secret-db.yaml
+  - secret-notifications.yaml
   - podmonitor.yaml
   - httproute.yaml
   - auth.yaml
@@ -17,6 +18,8 @@ resources:
   - dscan.yaml
   - safetravel.yaml
   - scheduler.yaml
+  - notifications.yaml
+  - mercenary-dens.yaml
   - webapp.yaml
 images:
   - name: git.vbalex.com/mrakaki/auth
@@ -41,5 +44,9 @@ images:
     newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-safetravel:tag"}
   - name: git.vbalex.com/mrakaki/scheduler
     newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-scheduler:tag"}
+  - name: git.vbalex.com/mrakaki/notifications
+    newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-notifications:tag"}
+  - name: git.vbalex.com/mrakaki/mercenary-dens
+    newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-mercenary-dens:tag"}
   - name: git.vbalex.com/mrakaki/webapp
     newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-webapp:tag"}
