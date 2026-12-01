@@ -30,7 +30,7 @@ images:
   - name: git.vbalex.com/mrakaki/universe
     newTag: "261130-2241" # {"$imagepolicy": "flux-system:akaki-universe:tag"}
   - name: git.vbalex.com/mrakaki/appraisal
-    newTag: "261130-2241" # {"$imagepolicy": "flux-system:akaki-appraisal:tag"}
+    newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-appraisal:tag"}
   - name: git.vbalex.com/mrakaki/market-compare
     newTag: "261130-2241" # {"$imagepolicy": "flux-system:akaki-market-compare:tag"}
   - name: git.vbalex.com/mrakaki/buyback
