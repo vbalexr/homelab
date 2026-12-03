@@ -5,6 +5,7 @@ resources:
   - secret-ghcr-pull.yaml
   - configmap-env.yaml
   - service-mariadb.yaml
+  - pvc-static.yaml
   - web.yaml
   - worker.yaml
   - worker-services.yaml

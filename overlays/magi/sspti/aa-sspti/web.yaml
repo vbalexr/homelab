@@ -24,12 +24,21 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # static files are generated into a volume shared with nginx
+        # static files are regenerated into the volume shared with nginx and the workers. .release records which package
+        # set produced them; it is removed first and written last, so the workers never read a half-built tree.
         - name: collectstatic
           image: ghcr.io/vbalexr/aa-sspti
           command: ["sh", "-c"]
           args:
-            - pip install --no-cache-dir django-health-check==4.8.0 && python manage.py collectstatic --noinput
+            - |
+              set -e
+              static=/var/www/myauth/static
+              release=$(pip freeze | sha256sum)
+              pip install --no-cache-dir django-health-check==4.8.0
+              rm -f $static/.release
+              find $static -mindepth 1 -maxdepth 1 ! -name lost+found -exec rm -rf {} +
+              python manage.py collectstatic --noinput
+              echo "$release" > $static/.release
           workingDir: /home/allianceauth/myauth/
           envFrom:
             - configMapRef:
@@ -142,7 +151,8 @@ spec:
           configMap:
             name: aa-sspti-nginx
         - name: static
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: aa-sspti-static
 ---
 apiVersion: v1
 kind: Service

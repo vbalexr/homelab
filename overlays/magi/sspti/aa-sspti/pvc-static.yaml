@@ -1,0 +1,13 @@
+# Django static files and their manifest. web regenerates them on every start; the Celery workers read them (the
+# Structures notifications resolve static URLs). RWX because the pods can run on different nodes. Rebuildable, so no retain.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aa-sspti-static
+  namespace: sspti
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi

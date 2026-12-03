@@ -23,6 +23,34 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        # Django reads the static manifest once, so wait until web has generated it for this image's packages.
+        - name: wait-static
+          image: ghcr.io/vbalexr/aa-sspti
+          command: ["sh", "-c"]
+          args:
+            - |
+              release=$(pip freeze | sha256sum)
+              until [ "$(cat /var/www/myauth/static/.release 2>/dev/null)" = "$release" ]; do
+                echo "waiting for web to generate the static files"
+                sleep 5
+              done
+          securityContext:
+            runAsUser: 61000
+            runAsGroup: 61000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: static
+              mountPath: /var/www/myauth/static
+              readOnly: true
       containers:
         - name: aa-sspti-worker-services
           image: ghcr.io/vbalexr/aa-sspti
@@ -70,7 +98,13 @@ spec:
               mountPath: /home/allianceauth/myauth/myauth/urls.py
               subPath: urls.py
               readOnly: true
+            - name: static
+              mountPath: /var/www/myauth/static
+              readOnly: true
       volumes:
         - name: app-config
           configMap:
             name: aa-sspti-config
+        - name: static
+          persistentVolumeClaim:
+            claimName: aa-sspti-static
