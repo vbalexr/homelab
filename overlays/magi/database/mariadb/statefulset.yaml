@@ -24,7 +24,7 @@ spec:
       terminationGracePeriodSeconds: 120
       containers:
         - name: mariadb
-          image: docker.io/library/mariadb:11.4
+          image: docker.io/library/mariadb:11.4.14
           ports:
             - name: mariadb
               containerPort: 3306

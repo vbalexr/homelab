@@ -1,6 +1,6 @@
 # mariadb
 
-Single instance, StatefulSet `mariadb` in namespace `database`: MariaDB 11.4 (`docker.io/library/mariadb:11.4`), 50Gi on
+Single instance, StatefulSet `mariadb` in namespace `database`: MariaDB 11.4 (`docker.io/library/mariadb:11.4.14`), 50Gi on
 `longhorn-retain`, LoadBalancer port 3306 (`externalTrafficPolicy: Local`).
 
 - **Config:** `innodb.cnf` from the ConfigMap is mounted on `/etc/mysql/conf.d` and applied (buffer pool 2G, 512M redo log,

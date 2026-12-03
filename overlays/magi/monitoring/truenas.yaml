@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: graphite-exporter
-          image: prom/graphite-exporter:v0.16.0
+          image: prom/graphite-exporter:v0.17.0
           args:
             - --web.listen-address=:9108
             - --graphite.listen-address=:9109

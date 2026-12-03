@@ -4,7 +4,7 @@ ARG GRAALVM_TAG=25.0.2-ol9
 # The -ol9 tag runs on CPUs without x86-64-v3; the default Oracle Linux 10 one does not.
 FROM ghcr.io/graalvm/native-image-community:${GRAALVM_TAG}
 
-ARG NODE_VERSION=24.22.3
+ARG NODE_VERSION=24.23.0
 ARG MAVEN_VERSION=3.9.16
 
 RUN microdnf install -y git tar gzip findutils \

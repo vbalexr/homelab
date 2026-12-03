@@ -10,7 +10,7 @@ data:
   PROFILES: small:cpu=2,memory=2Gi,disk=10Gi,max=3;medium:cpu=4,memory=6Gi,disk=20Gi,max=2;large:cpu=8,memory=12Gi,disk=30Gi,max=2
   DEFAULT_LABEL: ubuntu-latest
   PRIORITY_CLASS: forgejo-job
-  RUNNER_IMAGE: data.forgejo.org/forgejo/runner:13.2.1
+  RUNNER_IMAGE: data.forgejo.org/forgejo/runner:13.3.0
   DIND_IMAGE: docker.io/library/docker:28.5.2-dind
   RUNNER_CONFIGMAP: forgejo-job-runner-config
   MAX_JOBS: "3"

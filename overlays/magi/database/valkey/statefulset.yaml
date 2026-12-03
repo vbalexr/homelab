@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: valkey
-          image: docker.io/valkey/valkey:8.0@sha256:4436c94fc34ce4af0354b9379d433a1f258998fb955f995c89822f98c14a8cab
+          image: docker.io/valkey/valkey:8.0@sha256:fcb69dfef81599baefeee6cdd0b8339b61b7983a8ee08d307e44844db5bd7047
           command: [sh, -c]
           args:
             - exec valkey-server --requirepass "$VALKEY_PASSWORD" --appendonly yes --save "900 1" --save "300 10" --save "60 10000"

@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: netbox-mcp
-          image: docker.io/skuldgerry/netbox-mcp@sha256:aca9222fcdc6d28299689eeef4305fce40e00373aa771f9a2e4a1b46147ce53d
+          image: docker.io/skuldgerry/netbox-mcp@sha256:46d0a9949c75232e6ad58ea80cd698b4cdbd3f44dd12b90c2dfb1ee38c36a9be
           ports:
             - name: http
               containerPort: 8000

@@ -20,7 +20,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: homeassistant
-          image: ghcr.io/home-assistant/home-assistant:2026.10.1@sha256:130241f28d01fa80dfa3b44f7d89781c188d8642ecab9024f079f19f9f82baa0
+          image: ghcr.io/home-assistant/home-assistant:2026.12.0@sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6
           env:
             - name: TZ
               value: UTC

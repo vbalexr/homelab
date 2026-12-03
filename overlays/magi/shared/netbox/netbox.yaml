@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: netbox
-          image: docker.io/netboxcommunity/netbox:v4.7-5.1.0
+          image: docker.io/netboxcommunity/netbox:v4.7.6-5.1.2
           ports:
             - name: http
               containerPort: 8080
@@ -106,7 +106,7 @@ spec:
               mountPath: /opt/netbox/netbox/scripts
               subPath: scripts
         - name: worker
-          image: docker.io/netboxcommunity/netbox:v4.7-5.1.0
+          image: docker.io/netboxcommunity/netbox:v4.7.6-5.1.2
           command: ["/opt/netbox/venv/bin/python", "/opt/netbox/netbox/manage.py", "rqworker"]
           env: *env
           envFrom:
