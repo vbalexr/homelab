@@ -222,7 +222,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (node_hwmon_temp_celsius{job=\"node-exporter\", chip=\"platform_coretemp_0\"}) * on(instance) group_left(nodename) node_uname_info{job=\"node-exporter\"}",
+          "expr": "max by (instance) (node_hwmon_temp_celsius{job=\"node-exporter\", chip=\"platform_coretemp_0\"}) * on(instance) group_left(nodename) max by (instance, nodename) (node_uname_info{job=\"node-exporter\"})",
           "legendFormat": "{{nodename}}",
           "refId": "A"
         },
@@ -310,7 +310,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (node_hwmon_temp_celsius{job=\"node-exporter\", chip=~\"nvme_.*\"}) * on(instance) group_left(nodename) node_uname_info{job=\"node-exporter\"}",
+          "expr": "max by (instance) (node_hwmon_temp_celsius{job=\"node-exporter\", chip=~\"nvme_.*\"}) * on(instance) group_left(nodename) max by (instance, nodename) (node_uname_info{job=\"node-exporter\"})",
           "legendFormat": "{{nodename}}",
           "refId": "A"
         },
@@ -388,7 +388,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum by (instance, device) (increase(node_network_receive_errs_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[1h]) + increase(node_network_transmit_errs_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[1h])) * on(instance) group_left(nodename) node_uname_info) > 0",
+          "expr": "(sum by (instance, device) (increase(node_network_receive_errs_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[1h]) + increase(node_network_transmit_errs_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[1h])) * on(instance) group_left(nodename) max by (instance, nodename) (node_uname_info)) > 0",
           "legendFormat": "errors",
           "refId": "A",
           "instant": true,
@@ -400,7 +400,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum by (instance, device) (increase(node_network_receive_drop_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[1h]) + increase(node_network_transmit_drop_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[1h])) * on(instance) group_left(nodename) node_uname_info) > 0",
+          "expr": "(sum by (instance, device) (increase(node_network_receive_drop_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[1h]) + increase(node_network_transmit_drop_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[1h])) * on(instance) group_left(nodename) max by (instance, nodename) (node_uname_info)) > 0",
           "legendFormat": "drops",
           "refId": "B",
           "instant": true,
@@ -565,7 +565,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=\"node-exporter\", device=~\"bond.*\"}[$__rate_interval]) + rate(node_network_transmit_bytes_total{job=\"node-exporter\", device=~\"bond.*\"}[$__rate_interval])) * 8 * on(instance) group_left(nodename) node_uname_info{job=\"node-exporter\"}",
+          "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=\"node-exporter\", device=~\"bond.*\"}[$__rate_interval]) + rate(node_network_transmit_bytes_total{job=\"node-exporter\", device=~\"bond.*\"}[$__rate_interval])) * 8 * on(instance) group_left(nodename) max by (instance, nodename) (node_uname_info{job=\"node-exporter\"})",
           "legendFormat": "{{nodename}}",
           "refId": "A"
         },
@@ -624,7 +624,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=\"node-exporter\", device=~\"eno.*\"}[$__rate_interval]) + rate(node_network_transmit_bytes_total{job=\"node-exporter\", device=~\"eno.*\"}[$__rate_interval])) * 8 * on(instance) group_left(nodename) node_uname_info{job=\"node-exporter\"}",
+          "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=\"node-exporter\", device=~\"eno.*\"}[$__rate_interval]) + rate(node_network_transmit_bytes_total{job=\"node-exporter\", device=~\"eno.*\"}[$__rate_interval])) * 8 * on(instance) group_left(nodename) max by (instance, nodename) (node_uname_info{job=\"node-exporter\"})",
           "legendFormat": "{{nodename}}",
           "refId": "A"
         }
@@ -674,7 +674,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance, device) (increase(node_network_receive_errs_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[5m]) + increase(node_network_transmit_errs_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[5m])) * on(instance) group_left(nodename) node_uname_info > 0",
+          "expr": "sum by (instance, device) (increase(node_network_receive_errs_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[5m]) + increase(node_network_transmit_errs_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[5m])) * on(instance) group_left(nodename) max by (instance, nodename) (node_uname_info) > 0",
           "legendFormat": "{{nodename}} {{device}} errors",
           "refId": "A"
         },
@@ -683,7 +683,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance, device) (increase(node_network_receive_drop_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[5m]) + increase(node_network_transmit_drop_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[5m])) * on(instance) group_left(nodename) node_uname_info > 0",
+          "expr": "sum by (instance, device) (increase(node_network_receive_drop_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[5m]) + increase(node_network_transmit_drop_total{device!~\"lo.*|veth.*|lxc.*|cilium.*|dummy.*|sit.*|ip6tnl.*|tunl.*|teql.*|enc.*|pf.*\"}[5m])) * on(instance) group_left(nodename) max by (instance, nodename) (node_uname_info) > 0",
           "legendFormat": "{{nodename}} {{device}} drops",
           "refId": "B"
         },
