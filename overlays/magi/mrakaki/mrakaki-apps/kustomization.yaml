@@ -26,7 +26,7 @@ images:
   - name: git.vbalex.com/mrakaki/auth
     newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-auth:tag"}
   - name: git.vbalex.com/mrakaki/esi-wrapper
-    newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-esi-wrapper:tag"}
+    newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-esi-wrapper:tag"}
   - name: git.vbalex.com/mrakaki/zkill-wrapper
     newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-zkill-wrapper:tag"}
   - name: git.vbalex.com/mrakaki/market
