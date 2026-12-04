@@ -28,7 +28,7 @@ images:
   - name: git.vbalex.com/mrakaki/esi-wrapper
     newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-esi-wrapper:tag"}
   - name: git.vbalex.com/mrakaki/zkill-wrapper
-    newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-zkill-wrapper:tag"}
+    newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-zkill-wrapper:tag"}
   - name: git.vbalex.com/mrakaki/market
     newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-market:tag"}
   - name: git.vbalex.com/mrakaki/universe
@@ -50,4 +50,4 @@ images:
   - name: git.vbalex.com/mrakaki/mercenary-dens
     newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-mercenary-dens:tag"}
   - name: git.vbalex.com/mrakaki/webapp
-    newTag: "261201-0405" # {"$imagepolicy": "flux-system:akaki-webapp:tag"}
+    newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-webapp:tag"}
