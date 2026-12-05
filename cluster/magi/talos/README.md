@@ -8,18 +8,18 @@ this repo. Hardware facts: `hardware.md`. Image definition: `schematic.yaml`. Ci
 
 | Item | Value |
 |---|---|
-| Talos | v1.14.4 |
+| Talos | v1.14.7 |
 | Schematic ID | `f9355a00f82a90f7dda4b0548c181fc96a2bdc14fd5eea61542b90562ed339ae` |
-| SecureBoot ISO | `https://factory.talos.dev/image/<schematic>/v1.14.4/metal-amd64-secureboot.iso` |
-| Plain ISO | `https://factory.talos.dev/image/<schematic>/v1.14.4/metal-amd64.iso` |
-| Installer (config `install image`) | `factory.talos.dev/metal-installer-secureboot/<schematic>:v1.14.4` |
+| SecureBoot ISO | `https://factory.talos.dev/image/<schematic>/v1.14.7/metal-amd64-secureboot.iso` |
+| Plain ISO | `https://factory.talos.dev/image/<schematic>/v1.14.7/metal-amd64.iso` |
+| Installer (config `install image`) | `factory.talos.dev/metal-installer-secureboot/<schematic>:v1.14.7` |
 
 SecureBoot uses the Sidero Labs signing key from Image Factory.
 
 ## Build from scratch
 
 Config lives in `config/` (`common.yaml` + `<node>.yml`); `generated/` is git-ignored and holds the secrets and
-rendered configs. Run from this directory. Tools: `talosctl` 1.14.4, `kubectl`, and the Cilium CLI
+rendered configs. Run from this directory. Tools: `talosctl` 1.14.7, `kubectl`, and the Cilium CLI
 (`sudo pacman -S cilium-cli kubectl`; the binary is `cilium-cli`).
 
 ### 1. Prepare the nodes
@@ -37,7 +37,7 @@ rendered configs. Run from this directory. Tools: `talosctl` 1.14.4, `kubectl`, 
 ```sh
 # once: secrets, base config, talosconfig. Keep generated/secrets.yaml to rebuild the same cluster identity.
 talosctl gen secrets -o generated/secrets.yaml
-talosctl gen config magi https://10.1.0.10:6443 --with-secrets generated/secrets.yaml \
+talosctl gen config magi https://10.1.0.10:6443 --with-secrets generated/secrets.yaml --kubernetes-version 1.37.3 \
   --output-types controlplane,talosconfig --output-dir generated --with-docs=false --with-examples=false
 
 # once: password of the NUT user `observer` on the NUT server (see "UPS shutdown"), taken from its upsd.users, into generated/nut-password
@@ -74,7 +74,7 @@ Maintenance-mode queries need `--insecure -n <ip> -e <ip>`. The nodes stay NotRe
 
 ### 4. Cilium
 
-Cilium 1.20.4 via the CLI: native routing, dual-stack, replaces kube-proxy, Gateway API, BGP control plane.
+Cilium 1.20.5 via the CLI: native routing, dual-stack, replaces kube-proxy, Gateway API, BGP control plane.
 
 ```sh
 export KUBECONFIG=$PWD/generated/kubeconfig
@@ -85,10 +85,10 @@ for c in gatewayclasses gateways httproutes referencegrants grpcroutes backendtl
   kubectl apply --server-side -f $B/gateway.networking.k8s.io_$c.yaml
 done
 
-cilium-cli install --version 1.20.4 \
+cilium-cli install --version 1.20.5 \
   --set ipam.mode=kubernetes \
   --set kubeProxyReplacement=true \
-  --set k8sServiceHost=localhost --set k8sServicePort=7445 \
+  --set k8sServiceHost=10.1.0.10 --set k8sServicePort=6443 \
   --set routingMode=native \
   --set ipv4.enabled=true --set ipv6.enabled=true \
   --set ipv4NativeRoutingCIDR=10.244.0.0/16 --set ipv6NativeRoutingCIDR=fd7a:2201:1ae::/56 \
@@ -220,11 +220,11 @@ Everything below was needed to make the build work; none of it is obvious from t
 **Cilium**
 - **`devices` and `directRoutingDevice` are required**: the node IP (`10.1.3.x`) sits on `lo`, and without them
   the agent exits with "unable to determine direct routing device". If the uplink interface changes (for
-  example a new bond name), change both, run `cilium-cli upgrade --version 1.20.4 --set ...` and restart:
+  example a new bond name), change both, run `cilium-cli upgrade --version 1.20.5 --set ...` and restart:
   `kubectl -n kube-system rollout restart ds/cilium ds/cilium-envoy deploy/cilium-operator`.
 - `bpf.hostLegacyRouting=true` is the Cilium-on-Talos recommendation; `ipam.mode=kubernetes`,
-  `k8sServiceHost=localhost` / `k8sServicePort=7445` (KubePrism), no cgroup mount and no `SYS_MODULE` are the
-  Talos prerequisites.
+  `k8sServiceHost=10.1.0.10` / `k8sServicePort=6443` (control-plane VIP, chosen over KubePrism), no cgroup mount and
+  no `SYS_MODULE` are the Talos prerequisites.
 - `bgpControlPlane` must be enabled before the BGP resources in `overlays/magi/infrastructure/cilium` are applied.
 - Last-resort path over the uplink: each node's `bond-up` carries static routes (metric 2000) to the other two nodes'
   `lo` addresses and PodCIDRs via their `10.1.0.x` / `fd7a:2201:1ab::x` addresses. The BGP mesh routes (kernel metric

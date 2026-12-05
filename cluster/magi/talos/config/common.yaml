@@ -5,7 +5,7 @@
 # the patch applied on top of it (see README.md).
 machine:
   kubelet:
-    image: ghcr.io/siderolabs/kubelet:v1.37.1
+    image: ghcr.io/siderolabs/kubelet:v1.37.3
     defaultRuntimeSeccompProfileEnabled: true
     # Longhorn data path (the longhorn UserVolume in the node files); rshared so the mount propagates into pods.
     # The KubeletConfig document has no extraMounts in 1.14, so it is deleted below and the legacy field is used.
@@ -84,7 +84,7 @@ link: bond-up
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer-secureboot/f9355a00f82a90f7dda4b0548c181fc96a2bdc14fd5eea61542b90562ed339ae:v1.14.4
+  image: factory.talos.dev/metal-installer-secureboot/f9355a00f82a90f7dda4b0548c181fc96a2bdc14fd5eea61542b90562ed339ae:v1.14.7
 provisioning:
   wipe: true
 ---
