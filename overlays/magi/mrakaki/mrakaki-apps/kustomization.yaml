@@ -48,6 +48,6 @@ images:
   - name: git.vbalex.com/mrakaki/notifications
     newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-notifications:tag"}
   - name: git.vbalex.com/mrakaki/mercenary-dens
-    newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-mercenary-dens:tag"}
+    newTag: "261211-1826" # {"$imagepolicy": "flux-system:akaki-mercenary-dens:tag"}
   - name: git.vbalex.com/mrakaki/webapp
     newTag: "261203-2308" # {"$imagepolicy": "flux-system:akaki-webapp:tag"}
