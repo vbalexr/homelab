@@ -10,4 +10,4 @@ resources:
   - provision-mrakaki.yaml
 images:
   - name: ghcr.io/vbalexr/postgres
-    newTag: "20261104.2323" # {"$imagepolicy":"flux-system:postgres:tag"}
+    newTag: "20261214.1658" # {"$imagepolicy":"flux-system:postgres:tag"}
