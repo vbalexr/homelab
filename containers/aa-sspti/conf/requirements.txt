@@ -4,7 +4,7 @@ aa-structures
 aa-srp
 allianceauth-corptools
 allianceauth-securegroups
-git+https://github.com/MrAkaki/aa-whatax.git@36bd096fa18cb5756a38ae6deeb0f83085949ca8
+git+https://github.com/MrAkaki/aa-whatax.git@e6e21d3352cba045d080a025970ded283e1e7828
 allianceauth-discordbot
 django-esi
 gunicorn
