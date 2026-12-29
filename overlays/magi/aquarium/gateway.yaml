@@ -1,0 +1,30 @@
+# LAN entry point of aquariums.vbalex.com (external-dns publishes the route's host name to the internal DNS). The public way in
+# is the Cloudflare Tunnel, which goes to the web Service directly (aquarium-apps/networkpolicy.yaml).
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: aquarium-gateway
+  namespace: aquarium
+spec:
+  gatewayClassName: cilium
+  infrastructure:
+    annotations:
+      lbipam.cilium.io/ips: "10.1.1.18,fd7a:2201:1ac::18"
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: aquarium-gateway-tls
+      allowedRoutes:
+        namespaces:
+          from: Same

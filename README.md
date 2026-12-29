@@ -10,7 +10,7 @@ GitOps repo for **MAGI**, a three-node Talos Linux Kubernetes cluster. Flux sync
 - **DNS:** Technitium
 - **Home:** Home Assistant, ESPHome, Zigbee2MQTT, Mosquitto
 - **Shared apps:** Immich, Frigate
-- **Other apps:** sspti, chilu, mrakaki, Tailscale, tunnels
+- **Other apps:** sspti, chilu, mrakaki, aquarium, Tailscale, tunnels
 - **Custom images:** `aa-sspti` and `postgres`, built by GitHub Actions
 
 ## Structure

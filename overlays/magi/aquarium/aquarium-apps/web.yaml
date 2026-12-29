@@ -1,0 +1,132 @@
+# Actuator (health, metrics) is on the management port only; neither the Gateway nor the tunnel reaches it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: aquarium
+  labels:
+    app: web
+    app.kubernetes.io/part-of: aquarium
+spec:
+  # One instance: rate limits and web sessions are in memory (a restart signs web users out).
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+        app.kubernetes.io/part-of: aquarium
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: forgejo-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: git.vbalex.com/mrakaki/aquarium-web
+          args: ["-Xmx384m"]
+          env:
+            - name: SERVER_PORT
+              value: '8081'
+            - name: MANAGEMENT_SERVER_PORT
+              value: '9091'
+            - name: SPRING_APPLICATION_JSON
+              value: '{"management.metrics.distribution.percentiles-histogram.http.server.requests":true}'
+            - name: API_BASE_URL
+              value: 'http://api:8080'
+            - name: WEB_BFF_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aquarium-app
+                  key: WEB_BFF_KEY
+            - name: SESSION_COOKIE_SECURE
+              value: 'true'
+            # The visitor's address: CF-Connecting-IP from the tunnel (the Gateway route removes that header), else the Gateway's
+            # X-Forwarded-For entry. Both are believed only from pod addresses (the cluster's PodCIDRs), and the NetworkPolicy
+            # lets only cloudflared and the Gateway reach this port.
+            - name: CLIENT_ADDRESS_HEADER
+              value: 'CF-Connecting-IP'
+            - name: TRUSTED_PROXY_CIDRS
+              value: '10.244.0.0/16,fd7a:2201:1ae::/56'
+            - name: TRUST_FORWARDED_FOR
+              value: 'true'
+            # Public /privacy and /terms pages.
+            - name: LEGAL_OPERATOR_NAME
+              value: 'Alex Vargas'
+            - name: LEGAL_CONTACT_EMAIL
+              value: 'aquariums@vbalex.com'
+            - name: LEGAL_GOVERNING_LAW
+              value: 'Costa Rica'
+            - name: LEGAL_MINIMUM_AGE
+              value: '18'
+            # Loki keeps logs 30 days (overlays/magi/monitoring/loki.yaml): change both together.
+            - name: LEGAL_LOG_DAYS
+              value: '30'
+            # OWNER: set at launch, YYYY-MM-DD. While empty the pages say it is not configured.
+            - name: LEGAL_EFFECTIVE_DATE
+              value: '2026-12-29'
+          ports:
+            - name: http
+              containerPort: 8081
+            - name: management
+              containerPort: 9091
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: management
+            periodSeconds: 2
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: management
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: management
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: aquarium
+  labels:
+    app: web
+spec:
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http

@@ -8,6 +8,8 @@ resources:
   - statefulset.yaml
   - secret-mrakaki.yaml
   - provision-mrakaki.yaml
+  - secret-aquarium.yaml
+  - provision-aquarium.yaml
 images:
   - name: ghcr.io/vbalexr/postgres
     newTag: "20261214.1658" # {"$imagepolicy":"flux-system:postgres:tag"}

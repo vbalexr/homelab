@@ -1,0 +1,56 @@
+# Only the web app is published; the API stays inside the namespace (the web app calls it for the browser).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web
+  namespace: aquarium
+spec:
+  parentRefs:
+    - name: aquarium-gateway
+      sectionName: https
+  hostnames:
+    - aquariums.vbalex.com
+  rules:
+    # Actuator is on the management port, which no route reaches; this keeps it so should that ever change.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /actuator
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /blocked
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove: [CF-Connecting-IP]
+      backendRefs:
+        - name: web
+          port: 8081
+    - filters:
+        # Only Cloudflare may name the visitor, and it does not come this way: anybody on the LAN could set the header.
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove: [CF-Connecting-IP]
+      backendRefs:
+        - name: web
+          port: 8081
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web-redirect
+  namespace: aquarium
+spec:
+  parentRefs:
+    - name: aquarium-gateway
+      sectionName: http
+  hostnames:
+    - aquariums.vbalex.com
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

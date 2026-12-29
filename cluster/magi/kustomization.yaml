@@ -9,6 +9,7 @@ resources:
   - ./home.yaml
   - ./sspti.yaml
   - ./mrakaki.yaml
+  - ./aquarium.yaml
   - ./chilu.yaml
   - ./tunnels.yaml
   - ./tailscale.yaml

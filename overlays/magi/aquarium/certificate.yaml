@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: aquarium-gateway-tls
+  namespace: aquarium
+spec:
+  secretName: aquarium-gateway-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  dnsNames:
+    - aquariums.vbalex.com

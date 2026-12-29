@@ -1,0 +1,134 @@
+# Actuator (health, metrics) is on the management port only; neither the Gateway nor the tunnel reaches it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: aquarium
+  labels:
+    app: api
+    app.kubernetes.io/part-of: aquarium
+spec:
+  # One instance: rate limits and web sessions are in memory (a restart signs web users out).
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+        app.kubernetes.io/part-of: aquarium
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: forgejo-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: git.vbalex.com/mrakaki/aquarium-api
+          args: ["-Xmx768m"]
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: 'prod'
+            - name: SERVER_PORT
+              value: '8080'
+            - name: MANAGEMENT_SERVER_PORT
+              value: '9090'
+            - name: SPRING_APPLICATION_JSON
+              value: '{"management.metrics.distribution.percentiles-histogram.http.server.requests":true}'
+            - name: DB_URL
+              value: 'jdbc:postgresql://postgres.database.svc.cluster.local:5432/aquarium'
+            - name: DB_USER
+              value: 'aquarium'
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: aquarium-app
+                  key: DB_PASSWORD
+            - name: JWT_SIGNING_JWK
+              valueFrom:
+                secretKeyRef:
+                  name: aquarium-app
+                  key: JWT_SIGNING_JWK
+            - name: WEB_BFF_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aquarium-app
+                  key: WEB_BFF_KEY
+            - name: WEB_ORIGIN
+              value: 'https://aquariums.vbalex.com'
+            - name: EMAIL_PROVIDER
+              value: 'resend'
+            - name: RESEND_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aquarium-resend
+                  key: RESEND_API_KEY
+            # the domain must be verified in the Resend account
+            - name: EMAIL_FROM
+              value: 'noreply@vbalex.com'
+            - name: MAX_CONCURRENT_REQUESTS
+              value: '32'
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 9090
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: management
+            periodSeconds: 2
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: management
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: management
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1280Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: aquarium
+  labels:
+    app: api
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

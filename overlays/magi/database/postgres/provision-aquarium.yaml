@@ -1,0 +1,70 @@
+# Creates the aquarium role and database. Safe to repeat. Like provision-mrakaki.yaml: the Job is deleted an hour after it
+# finishes and Flux recreates it. The application creates its own tables (Flyway) when it starts.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: provision-aquarium
+  namespace: database
+  annotations:
+    # Flux deletes and recreates the Job when its spec changes, since a Job's spec is immutable.
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: psql
+          image: ghcr.io/vbalexr/postgres
+          command: [sh, -c]
+          args:
+            # Errors of this role are logged without their detail and statement, which would put e-mail addresses in the log.
+            - |
+              set -eu
+              until pg_isready -q; do sleep 2; done
+              psql -v ON_ERROR_STOP=1 -v pw="$APP_PASSWORD" <<'SQL'
+              SELECT format('CREATE ROLE aquarium LOGIN PASSWORD %L', :'pw')
+                WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'aquarium') \gexec
+              ALTER ROLE aquarium PASSWORD :'pw';
+              ALTER ROLE aquarium SET log_error_verbosity = 'terse';
+              ALTER ROLE aquarium SET log_min_error_statement = 'panic';
+              SELECT 'CREATE DATABASE aquarium OWNER aquarium'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'aquarium') \gexec
+              REVOKE CONNECT, TEMPORARY ON DATABASE aquarium FROM PUBLIC;
+              -- an open write transaction stalls sync for every user
+              ALTER DATABASE aquarium SET idle_in_transaction_session_timeout = '60s';
+              SQL
+          env:
+            - name: PGHOST
+              value: postgres
+            - name: PGUSER
+              value: postgres
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: POSTGRES_PASSWORD
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: aquarium-db-credentials
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]

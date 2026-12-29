@@ -1,0 +1,53 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: aquarium-api
+  namespace: flux-system
+spec:
+  image: git.vbalex.com/mrakaki/aquarium-api
+  interval: 5m0s
+  secretRef:
+    # the registry token of the mrakaki group (overlays/magi/mrakaki/secret-image-pull.yaml): same owner
+    name: forgejo-pull-mrakaki
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: aquarium-api
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: aquarium-api
+  # Tags are yymmdd-HHMM, so the alphabetical order is the build order.
+  filterTags:
+    pattern: '^\d{6}-\d{4}$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: aquarium-web
+  namespace: flux-system
+spec:
+  image: git.vbalex.com/mrakaki/aquarium-web
+  interval: 5m0s
+  secretRef:
+    # the registry token of the mrakaki group (overlays/magi/mrakaki/secret-image-pull.yaml): same owner
+    name: forgejo-pull-mrakaki
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: aquarium-web
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: aquarium-web
+  # Tags are yymmdd-HHMM, so the alphabetical order is the build order.
+  filterTags:
+    pattern: '^\d{6}-\d{4}$'
+  policy:
+    alphabetical:
+      order: asc

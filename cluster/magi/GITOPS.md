@@ -63,7 +63,8 @@ flux get kustomizations; flux get helmreleases -A
 ## Image automation
 
 The Flux image-reflector and image-automation controllers (namespace `flux-system`) keep these images current:
-postgres, aa-sspti, aa-sspti-nginx, chilu-bb, cloudflared, tailscale, immich-server, immich-machine-learning, vaultwarden, technitium.
+postgres, aa-sspti, aa-sspti-nginx, chilu-bb, cloudflared, tailscale, immich-server, immich-machine-learning, vaultwarden, technitium, and aquarium-api / aquarium-web
+(private registry `git.vbalex.com`, `yymmdd-HHMM` tags, secret `forgejo-pull-mrakaki`).
 All other images stay pinned by hand.
 
 - Each group folder (`database`, `sspti`, `chilu`, `shared`, `tunnels`, `tailscale`, `dns`) has an `image-automation.yaml` with an `ImageRepository`

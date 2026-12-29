@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - secret-pull.yaml
+  - secret.yaml
+  - secret-resend.yaml
+  - networkpolicy.yaml
+  - podmonitor.yaml
+  - httproute.yaml
+  - api.yaml
+  - web.yaml
+images:
+  - name: git.vbalex.com/mrakaki/aquarium-api
+    newTag: latest # {"$imagepolicy": "flux-system:aquarium-api:tag"}
+  - name: git.vbalex.com/mrakaki/aquarium-web
+    newTag: latest # {"$imagepolicy": "flux-system:aquarium-web:tag"}
