@@ -11,6 +11,6 @@ resources:
   - web.yaml
 images:
   - name: git.vbalex.com/mrakaki/aquarium-api
-    newTag: 261230-0300 # {"$imagepolicy": "flux-system:aquarium-api:tag"}
+    newTag: 261230-0349 # {"$imagepolicy": "flux-system:aquarium-api:tag"}
   - name: git.vbalex.com/mrakaki/aquarium-web
-    newTag: 261230-0300 # {"$imagepolicy": "flux-system:aquarium-web:tag"}
+    newTag: 261230-0349 # {"$imagepolicy": "flux-system:aquarium-web:tag"}
